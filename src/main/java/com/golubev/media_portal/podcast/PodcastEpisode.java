@@ -15,7 +15,7 @@ public class PodcastEpisode {
     private int episodeNumber;
     @Column(nullable = false)
     private String title;
-    @Column(name = "audio_url", nullable = false)
+    @Column(name = "audio_url", nullable = false, length = 2048)
     private String audioUrl;
     @Column(name = "duration_seconds", nullable = false)
     private int durationSeconds;

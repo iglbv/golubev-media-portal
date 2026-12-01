@@ -10,7 +10,7 @@ public class Video {
     private Long id;
     @Column(nullable = false)
     private String title;
-    @Column(nullable = false)
+    @Column(nullable = false, length = 2048)
     private String url;
     @Column(name = "duration_seconds", nullable = false)
     private int durationSeconds;
