@@ -2,6 +2,9 @@ package com.golubev.media_portal.podcast;
 
 import com.golubev.media_portal.common.NotFoundException;
 import com.golubev.media_portal.common.ValidationException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
@@ -17,6 +20,7 @@ public class PodcastService {
         this.repository = repository;
     }
 
+    @CacheEvict(cacheNames = "podcasts", allEntries = true)
     public PodcastResponse create(PodcastRequest request) {
         validateEpisodeNumbers(request.episodes());
         Podcast podcast = new Podcast();
@@ -26,15 +30,21 @@ public class PodcastService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "podcastById", key = "#id")
     public PodcastResponse get(Long id) {
         return PodcastResponse.from(find(id));
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "podcasts", key = "'all'")
     public List<PodcastResponse> list() {
         return repository.findAll().stream().map(PodcastResponse::from).toList();
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "podcasts", allEntries = true),
+            @CacheEvict(cacheNames = "podcastById", allEntries = true)
+    })
     public PodcastResponse update(Long id, PodcastRequest request) {
         validateEpisodeNumbers(request.episodes());
         Podcast podcast = find(id);
@@ -43,6 +53,10 @@ public class PodcastService {
         return PodcastResponse.from(repository.save(podcast));
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "podcasts", allEntries = true),
+            @CacheEvict(cacheNames = "podcastById", allEntries = true)
+    })
     public void delete(Long id) {
         repository.delete(find(id));
     }

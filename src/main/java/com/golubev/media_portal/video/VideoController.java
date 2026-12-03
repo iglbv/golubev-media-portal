@@ -1,5 +1,7 @@
 package com.golubev.media_portal.video;
 
+import com.golubev.media_portal.popular.ContentType;
+import com.golubev.media_portal.popular.ViewStatisticsService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -9,9 +11,11 @@ import java.util.List;
 @RequestMapping("/api/videos")
 public class VideoController {
     private final VideoService service;
+    private final ViewStatisticsService viewStatistics;
 
-    public VideoController(VideoService service) {
+    public VideoController(VideoService service, ViewStatisticsService viewStatistics) {
         this.service = service;
+        this.viewStatistics = viewStatistics;
     }
 
     @PostMapping
@@ -27,7 +31,9 @@ public class VideoController {
 
     @GetMapping("/{id}")
     public VideoResponse get(@PathVariable Long id) {
-        return service.get(id);
+        VideoResponse video = service.get(id);
+        viewStatistics.recordView(ContentType.VIDEO, id);
+        return video;
     }
 
     @PutMapping("/{id}")

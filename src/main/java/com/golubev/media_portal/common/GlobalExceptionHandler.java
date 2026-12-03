@@ -1,5 +1,6 @@
 package com.golubev.media_portal.common;
 
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,14 @@ public class GlobalExceptionHandler {
         Map<String, String> fields = new LinkedHashMap<>();
         exception.getBindingResult().getFieldErrors().forEach(error ->
                 fields.put(error.getField(), error.getDefaultMessage()));
+        return response(HttpStatus.BAD_REQUEST, "Validation failed", fields);
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ApiError> handleConstraintViolation(ConstraintViolationException exception) {
+        Map<String, String> fields = new LinkedHashMap<>();
+        exception.getConstraintViolations().forEach(violation ->
+                fields.put(violation.getPropertyPath().toString(), violation.getMessage()));
         return response(HttpStatus.BAD_REQUEST, "Validation failed", fields);
     }
 

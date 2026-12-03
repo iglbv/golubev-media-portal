@@ -1,6 +1,9 @@
 package com.golubev.media_portal.video;
 
 import com.golubev.media_portal.common.NotFoundException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -14,6 +17,7 @@ public class VideoService {
         this.repository = repository;
     }
 
+    @CacheEvict(cacheNames = "videos", allEntries = true)
     public VideoResponse create(VideoRequest request) {
         Video video = new Video();
         apply(video, request);
@@ -21,21 +25,31 @@ public class VideoService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "videoById", key = "#id")
     public VideoResponse get(Long id) {
         return VideoResponse.from(find(id));
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "videos", key = "'all'")
     public List<VideoResponse> list() {
         return repository.findAll().stream().map(VideoResponse::from).toList();
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "videos", allEntries = true),
+            @CacheEvict(cacheNames = "videoById", allEntries = true)
+    })
     public VideoResponse update(Long id, VideoRequest request) {
         Video video = find(id);
         apply(video, request);
         return VideoResponse.from(repository.save(video));
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "videos", allEntries = true),
+            @CacheEvict(cacheNames = "videoById", allEntries = true)
+    })
     public void delete(Long id) {
         repository.delete(find(id));
     }

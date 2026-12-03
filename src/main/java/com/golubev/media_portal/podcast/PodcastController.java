@@ -1,5 +1,7 @@
 package com.golubev.media_portal.podcast;
 
+import com.golubev.media_portal.popular.ContentType;
+import com.golubev.media_portal.popular.ViewStatisticsService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -9,9 +11,11 @@ import java.util.List;
 @RequestMapping("/api/podcasts")
 public class PodcastController {
     private final PodcastService service;
+    private final ViewStatisticsService viewStatistics;
 
-    public PodcastController(PodcastService service) {
+    public PodcastController(PodcastService service, ViewStatisticsService viewStatistics) {
         this.service = service;
+        this.viewStatistics = viewStatistics;
     }
 
     @PostMapping
@@ -27,7 +31,9 @@ public class PodcastController {
 
     @GetMapping("/{id}")
     public PodcastResponse get(@PathVariable Long id) {
-        return service.get(id);
+        PodcastResponse podcast = service.get(id);
+        viewStatistics.recordView(ContentType.PODCAST, id);
+        return podcast;
     }
 
     @PutMapping("/{id}")

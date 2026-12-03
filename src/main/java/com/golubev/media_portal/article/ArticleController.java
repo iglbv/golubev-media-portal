@@ -1,5 +1,7 @@
 package com.golubev.media_portal.article;
 
+import com.golubev.media_portal.popular.ContentType;
+import com.golubev.media_portal.popular.ViewStatisticsService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -9,9 +11,11 @@ import java.util.List;
 @RequestMapping("/api/articles")
 public class ArticleController {
     private final ArticleService service;
+    private final ViewStatisticsService viewStatistics;
 
-    public ArticleController(ArticleService service) {
+    public ArticleController(ArticleService service, ViewStatisticsService viewStatistics) {
         this.service = service;
+        this.viewStatistics = viewStatistics;
     }
 
     @PostMapping
@@ -27,7 +31,9 @@ public class ArticleController {
 
     @GetMapping("/{id}")
     public ArticleResponse get(@PathVariable Long id) {
-        return service.get(id);
+        ArticleResponse article = service.get(id);
+        viewStatistics.recordView(ContentType.ARTICLE, id);
+        return article;
     }
 
     @PutMapping("/{id}")

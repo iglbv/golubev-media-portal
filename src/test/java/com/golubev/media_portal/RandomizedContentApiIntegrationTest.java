@@ -11,7 +11,9 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import com.golubev.media_portal.popular.ViewStatisticsService;
 
 import java.time.LocalDateTime;
 import java.util.concurrent.ThreadLocalRandom;
@@ -42,6 +44,8 @@ class RandomizedContentApiIntegrationTest {
     private VideoRepository videoRepository;
     @Autowired
     private PodcastRepository podcastRepository;
+    @MockitoBean
+    private ViewStatisticsService viewStatisticsService;
 
     @BeforeEach
     void clearContent() {
@@ -163,6 +167,13 @@ class RandomizedContentApiIntegrationTest {
             mockMvc.perform(get("/api/podcasts/{id}", id))
                     .andExpect(status().isNotFound());
         }
+    }
+
+    @Test
+    void popularEndpointRejectsOutOfRangeLimit() throws Exception {
+        mockMvc.perform(get("/api/popular").param("limit", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Bad Request"));
     }
 
     private String articleJson(String title, String text, String author) throws Exception {

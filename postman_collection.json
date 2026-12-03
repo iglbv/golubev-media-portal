@@ -34,6 +34,12 @@
         {"name":"Update","request":{"method":"PUT","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"title\":\"Обновленный подкаст\",\"episodes\":[{\"episodeNumber\":1,\"title\":\"Выпуск 1\",\"audioUrl\":\"https://example.com/1.mp3\",\"durationSeconds\":1900}]}"},"url":"{{baseUrl}}/api/podcasts/1"}},
         {"name":"Delete","request":{"method":"DELETE","url":"{{baseUrl}}/api/podcasts/1"}}
       ]
+    },
+    {
+      "name": "Popular content",
+      "item": [
+        {"name":"Top 10 this hour","request":{"method":"GET","url":"{{baseUrl}}/api/popular?limit=10"}}
+      ]
     }
   ]
 }
