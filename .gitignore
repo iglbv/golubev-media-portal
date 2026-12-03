@@ -31,3 +31,19 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Generated files and local environment ###
+*.class
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+out/
+.DS_Store
+Thumbs.db
+Desktop.ini
+.env
+.env.*
+!.env.example
+!.env.*.example
