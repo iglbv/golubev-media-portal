@@ -58,12 +58,6 @@ docker compose up --build
 - Swagger UI: http://localhost:8080/swagger-ui/index.html
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
 
-Чтобы остановить контейнеры, нажмите `Ctrl+C`, затем выполните:
-
-```powershell
-docker compose down
-```
-
 ### Postman
 
 Импортируйте [`postman_collection.json`](postman_collection.json) в Postman. Коллекция содержит CRUD-запросы для статей, видео и подкастов, а также запрос рейтинга популярных материалов.
